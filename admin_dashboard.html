@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJIC Admin Dashboard</title>
+    <link rel="stylesheet" href="admin_dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">
+                    <img src="logo.jpg" alt="SJIC Lab Logo" class="logo-image">
+                    <h1>SJIC Lab</h1>
+                </div>
+                <h2>Admin DB Dashboard</h2>
+                <p>Sign in to manage your database</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    <span>Sign In</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <div id="loginError" class="error-message"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="logo.jpg" alt="SJIC Lab Logo" class="logo-image">
+                    <span>SJIC Lab</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3>Database Tables</h3>
+                    <ul id="tablesList" class="tables-list">
+                        <!-- Tables will be dynamically loaded -->
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h3>Actions</h3>
+                    <ul class="action-list">
+                        <li><a href="#" onclick="refreshCurrentTable()"><i class="fas fa-sync"></i> Refresh</a></li>
+                        <li><a href="#" onclick="exportData()"><i class="fas fa-download"></i> Export</a></li>
+                        <li><a href="#" onclick="showSettings()"><i class="fas fa-cog"></i> Settings</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="currentTableTitle">Welcome to Admin DB Dashboard</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Search tables...">
+                    </div>
+                    
+                    <div class="user-menu">
+                        <button class="user-btn" onclick="toggleUserMenu()">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="currentUser">Admin</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                        
+                        <!-- Always visible logout button -->
+                        <button class="logout-btn" onclick="logout()" title="Logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Welcome Screen -->
+                <div id="welcomeScreen" class="welcome-screen">
+                    <div class="welcome-content">
+                        <div class="welcome-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <h2>Welcome to DB Dashboard Management</h2>
+                        <p>Select a table from the sidebar to start managing your data</p>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-table"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3 id="totalTables">0</h3>
+                                    <p>Total Tables</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3 id="totalUsers">0</h3>
+                                    <p>Total Users</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-chess"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3 id="totalTournaments">0</h3>
+                                    <p>Tournaments</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table View -->
+                <div id="tableView" class="table-view hidden">
+                    <div class="table-header">
+                        <div class="table-actions">
+                            <button class="btn btn-primary" onclick="addNewRecord()">
+                                <i class="fas fa-plus"></i>
+                                Add New Record
+                            </button>
+                            <button class="btn btn-secondary" onclick="bulkActions()">
+                                <i class="fas fa-tasks"></i>
+                                Bulk Actions
+                            </button>
+                            <button class="btn btn-outline" onclick="exportTable()">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                        
+                        <div class="table-filters">
+                            <div class="filter-group">
+                                <input type="text" id="tableSearch" placeholder="Search in table...">
+                                <select id="recordsPerPage">
+                                    <option value="10">10 per page</option>
+                                    <option value="25">25 per page</option>
+                                    <option value="50">50 per page</option>
+                                    <option value="100">100 per page</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-wrapper">
+                            <table id="dataTable" class="data-table">
+                                <thead id="tableHead">
+                                    <!-- Dynamic headers -->
+                                </thead>
+                                <tbody id="tableBody">
+                                    <!-- Dynamic data -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="table-footer">
+                        <div class="pagination-info">
+                            <span id="paginationInfo">Showing 0 of 0 records</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button id="prevPage" class="btn btn-outline" onclick="previousPage()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers"></div>
+                            <button id="nextPage" class="btn btn-outline" onclick="nextPage()">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Add/Edit Records -->
+    <div id="recordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Record</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="recordForm" class="record-form">
+                    <div id="formFields" class="form-fields">
+                        <!-- Dynamic form fields -->
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveRecord()">
+                    <i class="fas fa-save"></i>
+                    Save Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="admin_dashboard.js"></script>
+</body>
+</html>

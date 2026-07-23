@@ -1,0 +1,25 @@
+#  Dashboard - EC2 Commands
+# Copy and paste these commands on your EC2 instance
+
+# 1. Install required packages
+sudo yum update -y
+sudo yum install python3 python3-pip mysql -y
+
+# 2. Install Python packages
+pip3 install Flask mysql-connector-python
+
+# 3. Create admin directory
+mkdir -p ~/mindlab_admin
+cd ~/mindlab_admin
+
+# 4. Test Python imports
+python3 -c "import flask, mysql.connector; print('✅ All packages installed successfully!')"
+
+# 5. After uploading files, update database config
+# Edit admin_server.py and update DB_CONFIG section:
+# nano admin_server.py
+
+# 6. Run the admin server
+python3 admin_server.py
+
+# Server will start on: http://YOUR_EC2_IP:8080

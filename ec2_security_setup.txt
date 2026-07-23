@@ -1,0 +1,32 @@
+# EC2 Security Group Configuration for  Dashboard
+# Run these commands to allow port 8080 access
+
+# Option 1: Using AWS CLI (if you have it installed)
+echo "🔐 Adding port 8080 to security group using AWS CLI..."
+aws ec2 authorize-security-group-ingress \
+    --group-id sg-your-security-group-id \
+    --protocol tcp \
+    --port 8080 \
+    --cidr 0.0.0.0/0
+
+# Option 2: Manual steps via AWS Console
+echo "🌐 Manual steps to open port 8080:"
+echo "1. Go to AWS Console → EC2 → Security Groups"
+echo "2. Find your EC2 instance's security group"
+echo "3. Click 'Edit inbound rules'"
+echo "4. Add new rule:"
+echo "   - Type: Custom TCP"
+echo "   - Port: 8080"
+echo "   - Source: 0.0.0.0/0 (or your IP for security)"
+echo "5. Save rules"
+
+# Option 3: Using EC2 Instance Connect or SSH
+echo "🔥 Quick test - check if port is blocked:"
+echo "On your EC2 instance, run:"
+echo "sudo netstat -tlnp | grep :8080"
+echo "curl -I http://localhost:8080"
+
+# Option 4: Alternative - use port 80 instead
+echo "🔄 Alternative: Run admin dashboard on port 80"
+echo "sudo python3 admin_server.py"
+echo "Update the last line in admin_server.py to use port 80"

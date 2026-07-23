@@ -1,0 +1,11 @@
+﻿{
+    "saveAndRun": {
+        "commands": [
+            {
+                "match": "authentication.py$",
+                "cmd": "scp -i \"C:\\path\\to\\your-key.pem\" \"${file}\" root@YOUR_DEV_SERVER_IP:/root/sjinc/",
+                "silent": false
+            }
+        ]
+    }
+}

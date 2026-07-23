@@ -1,0 +1,23 @@
+﻿{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Upload to EC2",
+            "type": "shell",
+            "command": "scp",
+            "args": [
+                "-i", "C:\\path\\to\\your-key.pem",
+                "${file}",
+                "root@YOUR_DEV_SERVER_IP:/root/sjinc/"
+            ],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "focus": false,
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

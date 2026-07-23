@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+  <dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+      <!-- Allow HTTP connections globally (not recommended for production) -->
+      <key>NSAllowsArbitraryLoads</key>
+      <true/>
+      <!-- Exception for specific domains (more secure than allowing all) -->
+      <key>NSExceptionDomains</key>
+      <dict>
+        <!-- First EC2 API Domain -->
+        <key>ec2-44-202-16-158.compute-1.amazonaws.com</key>
+        <dict>
+          <key>NSExceptionAllowsInsecureHTTPLoads</key>
+          <true/>
+          <key>NSExceptionRequiresForwardSecrecy</key>
+          <false/>
+        </dict>
+        <!-- Second EC2 API Domain -->
+        <key>ec2-3-95-221-208.compute-1.amazonaws.com</key>
+        <dict>
+          <key>NSExceptionAllowsInsecureHTTPLoads</key>
+          <true/>
+          <key>NSExceptionRequiresForwardSecrecy</key>
+          <false/>
+        </dict>
+        <key>35.245.199.224</key>
+        <dict>
+          <key>NSExceptionAllowsInsecureHTTPLoads</key>
+          <true/>
+          <key>NSExceptionRequiresForwardSecrecy</key>
+          <false/>
+        </dict>
+      </dict>
+    </dict>
+  </dict>
+</plist>

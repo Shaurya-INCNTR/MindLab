@@ -1,0 +1,282 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        .info { color: blue; }
+        button {
+            background: #007cba;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #005a87;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            background: #f0f0f0;
+            border-left: 4px solid #ccc;
+        }
+        .result.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        .result.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        .result.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        .header {
+            background: #007cba;
+            color: white;
+            padding: 20px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 5px 5px 0 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ðŸ”§ Server Connection Diagnostic Tool</h1>
+        <p>Test connectivity and CORS configuration between web browser and Flask server</p>
+    </div>
+
+    <div class="test-section">
+        <h3>ðŸŒ Basic Connectivity Test</h3>
+        <p>Test if the server is reachable from the browser</p>
+        <button onclick="testBasicConnectivity()">Test Basic Connectivity</button>
+        <div id="basicResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>ðŸ”’ CORS Preflight Test</h3>
+        <p>Test if the server responds to OPTIONS preflight requests with proper CORS headers</p>
+        <button onclick="testCORSPreflight()">Test CORS Preflight</button>
+        <div id="corsResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>ðŸš€ Login Endpoint Test</h3>
+        <p>Test the actual login endpoint with CORS headers</p>
+        <button onclick="testLoginEndpoint()">Test Login Endpoint</button>
+        <div id="loginResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>âš¡ Direct Server Connection Test</h3>
+        <p>Test direct connection using our connection utilities</p>
+        <button onclick="testDirectConnection()">Test Direct Connection</button>
+        <div id="directResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>ðŸ“‹ Fix Instructions</h3>
+        <div class="info">
+            <strong>If tests fail due to CORS issues:</strong>
+            <ol>
+                <li>The Flask server needs CORS headers configured</li>
+                <li>Upload the updated authentication.py file to the EC2 server</li>
+                <li>Restart the Flask server on EC2</li>
+                <li>Re-run these tests to verify the fix</li>
+            </ol>
+            
+            <strong>Required CORS configuration (already added to authentication.py):</strong>
+            <pre style="background: #f0f0f0; padding: 10px; border-radius: 3px;">@app.after_request
+def after_request(response):
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+    response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
+    return response</pre>
+        </div>
+    </div>
+
+    <script>
+        const SERVER_BASE_URL = 'http://YOUR_DEV_SERVER_IP';
+        
+        function showResult(elementId, content, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.textContent = content;
+            element.className = `result ${type}`;
+            element.style.display = 'block';
+        }
+        
+        async function testBasicConnectivity() {
+            showResult('basicResult', 'Testing basic connectivity...', 'info');
+            
+            try {
+                // Try to fetch the root endpoint
+                const response = await fetch(`${SERVER_BASE_URL}/`, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                showResult('basicResult', 
+                    `âœ… Server is reachable!\n` +
+                    `Status: ${response.status}\n` +
+                    `URL: ${response.url}\n` +
+                    `Type: ${response.type}\n` +
+                    `Headers: ${JSON.stringify([...response.headers.entries()], null, 2)}`, 
+                    'success');
+                    
+            } catch (error) {
+                showResult('basicResult', 
+                    `âŒ Connection failed!\n` +
+                    `Error: ${error.message}\n` +
+                    `This indicates either:\n` +
+                    `1. Server is not running\n` +
+                    `2. Network connectivity issue\n` +
+                    `3. CORS blocking (most likely)`, 
+                    'error');
+            }
+        }
+        
+        async function testCORSPreflight() {
+            showResult('corsResult', 'Testing CORS preflight...', 'info');
+            
+            try {
+                const response = await fetch(`${SERVER_BASE_URL}/login`, {
+                    method: 'OPTIONS',
+                    mode: 'cors',
+                    headers: {
+                        'Origin': window.location.origin,
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+                
+                const corsHeaders = {};
+                for (let [key, value] of response.headers.entries()) {
+                    if (key.toLowerCase().includes('access-control')) {
+                        corsHeaders[key] = value;
+                    }
+                }
+                
+                if (Object.keys(corsHeaders).length > 0) {
+                    showResult('corsResult', 
+                        `âœ… CORS preflight successful!\n` +
+                        `Status: ${response.status}\n` +
+                        `CORS Headers: ${JSON.stringify(corsHeaders, null, 2)}`, 
+                        'success');
+                } else {
+                    showResult('corsResult', 
+                        `âš ï¸ CORS headers missing!\n` +
+                        `Status: ${response.status}\n` +
+                        `Server is reachable but not configured for CORS\n` +
+                        `Need to add CORS headers to Flask server`, 
+                        'warning');
+                }
+                
+            } catch (error) {
+                showResult('corsResult', 
+                    `âŒ CORS preflight failed!\n` +
+                    `Error: ${error.message}\n` +
+                    `This usually means CORS is not configured on the server`, 
+                    'error');
+            }
+        }
+        
+        async function testLoginEndpoint() {
+            showResult('loginResult', 'Testing login endpoint...', 'info');
+            
+            try {
+                const response = await fetch(`${SERVER_BASE_URL}/login`, {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Origin': window.location.origin
+                    },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'testpass',
+                        userType: 'staff'
+                    })
+                });
+                
+                const responseText = await response.text();
+                
+                showResult('loginResult', 
+                    `âœ… Login endpoint reachable!\n` +
+                    `Status: ${response.status}\n` +
+                    `Response: ${responseText}\n` +
+                    `(Expected 400/401 with test credentials - this is normal)`, 
+                    response.status === 400 || response.status === 401 ? 'success' : 'warning');
+                    
+            } catch (error) {
+                showResult('loginResult', 
+                    `âŒ Login endpoint failed!\n` +
+                    `Error: ${error.message}\n` +
+                    `This indicates CORS is blocking the request`, 
+                    'error');
+            }
+        }
+        
+        // Import the connection test utilities if available
+        async function testDirectConnection() {
+            showResult('directResult', 'Testing direct connection...', 'info');
+            
+            try {
+                // Try to use the ServerConnectionTest utility if available
+                if (typeof testServerConnection === 'function') {
+                    const result = await testServerConnection();
+                    showResult('directResult', 
+                        `Direct connection test result:\n` +
+                        `Success: ${result.success}\n` +
+                        `Details: ${JSON.stringify(result, null, 2)}`, 
+                        result.success ? 'success' : 'error');
+                } else {
+                    showResult('directResult', 
+                        `âš ï¸ Direct connection test utilities not available\n` +
+                        `This test requires the ServerConnectionTest module\n` +
+                        `Try the other tests instead`, 
+                        'warning');
+                }
+            } catch (error) {
+                showResult('directResult', 
+                    `âŒ Direct connection test failed!\n` +
+                    `Error: ${error.message}`, 
+                    'error');
+            }
+        }
+        
+        // Auto-run basic connectivity test on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(testBasicConnectivity, 1000);
+        });
+    </script>
+</body>
+</html>
